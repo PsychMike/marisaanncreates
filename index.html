@@ -405,6 +405,28 @@
         if (event.key === "Escape" && !document.getElementById("cart").hidden)
           toggleCart();
       });
+    const CHECKOUT_URL = ""; // Set after the endpoint is deployed and tested.
+      const checkoutButton = document.querySelector(".checkout");
+if (CHECKOUT_URL) {
+  checkoutButton.disabled = false;
+  checkoutButton.textContent = "Checkout";
+  checkoutButton.addEventListener("click", async () => {
+    if (!cart.length || cart.length > 50) { alert("Please add 1 to 50 items before checkout."); return; }
+    checkoutButton.disabled = true;
+    checkoutButton.textContent = "Starting checkout...";
+    try {
+      const response = await fetch(CHECKOUT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart.map(item => products.indexOf(item)) }) });
+      const data = await response.json();
+if (!response.ok || typeof data.url !== "string" || !data.url.startsWith("https://checkout.stripe.com/")) throw new Error();
+      window.location.assign(data.url);
+    } catch {
+      alert("Checkout is unavailable. Please try again.");
+      checkoutButton.disabled = false;
+      checkoutButton.textContent = "Checkout";
+    }
+  });
+}
     </script>
+  
   </body>
 </html>
