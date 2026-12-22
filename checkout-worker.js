@@ -29,6 +29,7 @@ if (!body || !Array.isArray(body.items) || body.items.length < 1 || body.items.l
     form.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(shipping));
     form.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "usd");
     form.set("shipping_options[0][shipping_rate_data][display_name]", "Shipping");
+    form.set("shipping_options[0][shipping_rate_data][tax_behavior]", "exclusive");
     let line = 0;
     counts.forEach((quantity, i) => {
       if (!quantity) return;
@@ -37,6 +38,8 @@ if (!body || !Array.isArray(body.items) || body.items.length < 1 || body.items.l
       form.set(p + "[price_data][currency]", "usd");
       form.set(p + "[price_data][unit_amount]", "5000");
       form.set(p + "[price_data][product_data][name]", PRODUCTS[i]);
+      form.set(p + "[price_data][product_data][tax_code]", "txcd_99999999");
+      form.set(p + "[price_data][tax_behavior]", "exclusive");
     });
     
     try {
