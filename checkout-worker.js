@@ -8,6 +8,7 @@ export default {
     if (request.headers.get("Origin") !== ORIGIN) return new Response("Forbidden", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    const ip = request.headers.get("CF-Connecting-IP"); if (!env.CHECKOUT_LIMITER || !ip) return json({ error: "Checkout is unavailable" }, 503); try { const { success } = await env.CHECKOUT_LIMITER.limit({ key: ip }); if (!success) return json({ error: "Too many checkout attempts" }, 429); } catch { return json({ error: "Checkout is unavailable" }, 503); }
     if (!env.STRIPE_SECRET_KEY || !env.SHIPPING_COUNTRIES) return json({ error: "Checkout is not configured" }, 503);
     if (!(request.headers.get("Content-Type") || "").startsWith("application/json") || Number(request.headers.get("Content-Length") || 0) > 4096) return json({ error: "Invalid request" }, 400);
     const countries = env.SHIPPING_COUNTRIES.split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
