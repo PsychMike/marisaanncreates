@@ -426,6 +426,7 @@ if (!response.ok || typeof data.url !== "string" || !data.url.startsWith("https:
     }
   });
 }
+    const checkoutResult = new URLSearchParams(location.search).get("checkout"); if (checkoutResult === "return" || checkoutResult === "cancelled") { alert(checkoutResult === "return" ? "Returned from checkout. Your cart has not been cleared; check your payment confirmation before ordering again." : "Checkout was canceled. Your cart is still here."); history.replaceState(null, "", location.pathname + location.hash); }
     </script>
   
   </body>
