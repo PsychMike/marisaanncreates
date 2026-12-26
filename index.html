@@ -270,11 +270,11 @@
           flex-direction: column;
         }
       }
-    .brand{display:inline-flex;align-items:center;gap:.55rem;color:#563633;line-height:1}.bloom{color:#b45e4a;font:2.25rem/1 Georgia,serif;transform:rotate(-12deg);transition:transform .2s ease}.brand-name{display:block;font:700 2rem/.92 "Caveat","Segoe Print",cursive;white-space:nowrap}.brand-creates{display:block;margin-top:.2rem;text-align:right;color:#934c3d;font:700 .68rem/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase}.brand-creates::before{content:"";display:inline-block;width:1.4rem;height:1px;background:#b45e4a;vertical-align:middle;margin-right:.45rem}.brand:hover .bloom{transform:rotate(8deg)}.brand:focus-visible{outline:2px solid #934c3d;outline-offset:4px}@media(max-width:420px){.brand-name{font-size:1.7rem}.bloom{font-size:1.9rem}.bar{gap:12px}nav{gap:12px}}@media(prefers-reduced-motion:reduce){.bloom{transition:none}}.tiktok-grid > div { width: 100%; } @media (max-width: 775px) { .tiktok-grid > div:nth-child(n+3) { display: none; } } @media (max-width: 531px) { .tiktok-grid > div:nth-child(n+2) { display: none; } }.size-select{display:block;font:inherit;font-size:1rem;color:#292622;background:#f8f5ee;border:1px solid #a99d90;padding:.45rem;max-width:100%;margin-top:.35rem}</style>
+    .brand{display:inline-flex;align-items:center;gap:.55rem;color:#563633;line-height:1}.bloom{color:#b45e4a;font:2.25rem/1 Georgia,serif;transform:rotate(-12deg);transition:transform .2s ease}.brand-name{display:block;font:700 2rem/.92 "Caveat","Segoe Print",cursive;white-space:nowrap}.brand-creates{display:block;margin-top:.2rem;text-align:right;color:#934c3d;font:700 .68rem/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase}.brand-creates::before{content:"";display:inline-block;width:1.4rem;height:1px;background:#b45e4a;vertical-align:middle;margin-right:.45rem}.brand:hover .bloom{transform:rotate(8deg)}.brand:focus-visible{outline:2px solid #934c3d;outline-offset:4px}@media(max-width:420px){.brand-name{font-size:1.7rem}.bloom{font-size:1.9rem}.bar{gap:12px}nav{gap:12px}}@media(prefers-reduced-motion:reduce){.bloom{transition:none}}.tiktok-grid > div { width: 100%; } @media (max-width: 775px) { .tiktok-grid > div:nth-child(n+3) { display: none; } } @media (max-width: 531px) { .tiktok-grid > div:nth-child(n+2) { display: none; } }.size-select, .canvas-select{display:block;font:inherit;font-size:1rem;color:#292622;background:#f8f5ee;border:1px solid #a99d90;padding:.45rem;max-width:100%;margin-top:.35rem}</style>
   </head>
   <body>
     <div class="notice">
-      Prints are $50 each. $10 US shipping; tax calculated at checkout.
+      Paper prints $50; canvas prices vary by size. $10 US shipping; tax calculated at checkout.
     </div>
     <header class="bar">
       <a class="brand" href="#top"><span class="bloom" aria-hidden="true">✿</span><span><span class="brand-name">Marisa Ann</span> <span class="brand-creates">Creates</span></span></a>
@@ -308,7 +308,7 @@
           <span class="eyebrow">The collection</span>
           <h2>Find your next favorite</h2>
           <p class="muted">
-          Prints are $50 each. US shipping is $10; sales tax is calculated at checkout. Alternate proportions may require cropping or borders; final appearance has not yet been confirmed. If you had items in a previous cart, please select them again.
+          Paper prints are $50 each; canvas prices vary by size. US shipping is $10; sales tax is calculated at checkout. Alternate proportions may require cropping or borders, and canvas edges may wrap. Final appearance has not yet been confirmed. If you had items in a previous cart, please select them again.
                   </p>
         </div>
         <div class="grid">
@@ -359,8 +359,14 @@
     const products = ["Pink Blooms in a Green Vase Print", "Blooms in a Checkered Vase Print", "Red Blooms in a Purple Vase Print", "Red and Pink Blooms in a Blue Vase Print", "White Flowers in a Yellow Vase Print", "Bright Blooms in a Striped Vase Print"].flatMap(name => ["16 × 16 in", "16 × 20 in"].map(size => ({ name: name + " — " + size, price: 50 })));
                 products.push(...["Lake Sunset Print — 24 × 12 in", "Terracotta Cityscape Print — 20 × 15 in", "Pueblo Village Print — 20 × 16 in", "Jeweled Veil Print — 20 × 15 in"].map(name => ({ name, price: 50 })));
                 products.push({ name: "Floral in a Dotted Vase Print — 18 × 12 in", price: 50 });
+                const portraitCanvas = [["8 × 10 in", 60], ["16 × 20 in", 85]];
+                const landscapeCanvas = [["16 × 12 in", 70], ["24 × 18 in", 95]];
+                const canvasSpecs = [[16, ["18 × 12 in", 75], ["24 × 16 in", 95]], [0, ["12 × 12 in", 65], ["16 × 16 in", 85]], [2, ...portraitCanvas], [4, ...portraitCanvas], [6, ...portraitCanvas], [8, ...portraitCanvas], [10, ...portraitCanvas], [12, ["24 × 12 in", 85], ["32 × 16 in", 125]], [13, ...landscapeCanvas], [15, ...landscapeCanvas]];
+                const canvasStart = products.length;
+                canvasSpecs.forEach(([source, ...sizes]) => sizes.forEach(([size, price]) => products.push({ name: products[source].name.split(" — ")[0].replace(/ Print$/, " Canvas") + " — " + size, price })));
+                document.querySelectorAll("#shop .grid article").forEach((article, i) => { const label = document.createElement("label"); label.style.display = "block"; label.style.marginTop = "1rem"; label.textContent = "Canvas size"; const select = document.createElement("select"); select.className = "canvas-select"; select.setAttribute("aria-label", "Canvas size for " + article.querySelector("h3").textContent); canvasSpecs[i].slice(1).forEach(([size, price], j) => { const option = document.createElement("option"); option.value = j; option.textContent = size + " — $" + price.toFixed(2); select.append(option); }); label.append(select); const button = document.createElement("button"); button.type = "button"; button.className = "add"; button.textContent = "Add canvas to cart +"; button.onclick = () => addExact(canvasStart + i * 2 + Number(select.value)); article.querySelector(".card-info").append(label, button); });
                 function addExact(index) { cart.push(products[index]); renderCart(); if (document.getElementById("cart").hidden) toggleCart(); }
-                const cart = (() => { try { const saved = JSON.parse(localStorage.getItem("marisaCartV2") || "[]"); return Array.isArray(saved) ? saved.map(name => products.find(p => p.name === name)).filter(p => p && !p.name.startsWith("Pueblo Village Print")) : []; } catch { return []; } })();
+                const cart = (() => { try { const saved = JSON.parse(localStorage.getItem("marisaCartV3") ?? localStorage.getItem("marisaCartV2") ?? "[]"); return Array.isArray(saved) ? saved.map(name => products.find(p => p.name === name)).filter(p => p && !p.name.startsWith("Pueblo Village Print")) : []; } catch { return []; } })();
       function toggleCart() {
         const panel = document.getElementById("cart");
         panel.hidden = !panel.hidden;
@@ -378,7 +384,7 @@
               renderCart();
         if (document.getElementById("cart").hidden) toggleCart();
       }
-      function renderCart() { try { localStorage.setItem("marisaCartV2", JSON.stringify(cart.map(item => item.name))); } catch {}
+      function renderCart() { try { localStorage.setItem("marisaCartV3", JSON.stringify(cart.map(item => item.name))); } catch {}
         const list = document.getElementById("cart-items");
         list.replaceChildren();
         if (!cart.length) list.textContent = "Your cart is empty.";
@@ -386,7 +392,7 @@
           const row = document.createElement("div");
           row.className = "cart-row";
           const label = document.createElement("span");
-          label.textContent = item.name + " - $50.00";
+          label.textContent = item.name + " - $" + item.price.toFixed(2);
                     const remove = document.createElement("button");
           remove.textContent = "Remove";
           remove.setAttribute("aria-label", "Remove " + item.name);
@@ -398,7 +404,7 @@
           list.append(row);
         });
         document.getElementById("count").textContent = cart.length;
-        document.getElementById("total").textContent = "$" + (cart.length * 50).toFixed(2);
+        document.getElementById("total").textContent = "$" + cart.reduce((sum, item) => sum + item.price, 0).toFixed(2);
           }
       renderCart();
       document.addEventListener("keydown", (event) => {
@@ -416,7 +422,7 @@ window.addEventListener("pageshow", (event) => { if (event.persisted && CHECKOUT
     checkoutButton.disabled = true;
     checkoutButton.textContent = "Starting checkout...";
     try {
-      const response = await fetch(CHECKOUT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ catalog: "floral-v2", items: cart.map(item => products.indexOf(item)) }) });
+      const response = await fetch(CHECKOUT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ catalog: "canvas-v3", items: cart.map(item => products.indexOf(item)) }) });
       const data = await response.json();
 if (!response.ok || typeof data.url !== "string" || !data.url.startsWith("https://checkout.stripe.com/")) throw new Error();
       window.location.assign(data.url);
