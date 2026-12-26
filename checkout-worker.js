@@ -4,6 +4,13 @@ const PRODUCTS = ["Pink Blooms in a Green Vase Print", "Blue Vase on a Patterned
 const FLORAL_PRODUCTS = ["Pink Blooms in a Green Vase Print", "Blooms in a Checkered Vase Print", "Red Blooms in a Purple Vase Print", "Red and Pink Blooms in a Blue Vase Print", "White Flowers in a Yellow Vase Print", "Bright Blooms in a Striped Vase Print"].flatMap(name => [name + " — 16 × 16 in", name + " — 16 × 20 in"]);
 FLORAL_PRODUCTS.push("Lake Sunset Print — 24 × 12 in", "Terracotta Cityscape Print — 20 × 15 in", "Pueblo Village Print — 20 × 16 in", "Jeweled Veil Print — 20 × 15 in");
 FLORAL_PRODUCTS.push("Floral in a Dotted Vase Print — 18 × 12 in");
+const PORTRAIT_CANVAS = [["8 × 10 in", 6000], ["16 × 20 in", 8500]];
+const LANDSCAPE_CANVAS = [["16 × 12 in", 7000], ["24 × 18 in", 9500]];
+const CANVAS_SPECS = [[16, ["18 × 12 in", 7500], ["24 × 16 in", 9500]], [0, ["12 × 12 in", 6500], ["16 × 16 in", 8500]], [2, ...PORTRAIT_CANVAS], [4, ...PORTRAIT_CANVAS], [6, ...PORTRAIT_CANVAS], [8, ...PORTRAIT_CANVAS], [10, ...PORTRAIT_CANVAS], [12, ["24 × 12 in", 8500], ["32 × 16 in", 12500]], [13, ...LANDSCAPE_CANVAS], [15, ...LANDSCAPE_CANVAS]];
+const CANVAS_VARIANTS = CANVAS_SPECS.flatMap(spec => spec.filter(Array.isArray).map(([size, price]) => ({ name: FLORAL_PRODUCTS[Number(spec[0])].split(" — ")[0].replace(/ Print$/, " Canvas") + " — " + size, price: Number(price) })));
+const CANVAS_PRODUCTS = FLORAL_PRODUCTS.concat(CANVAS_VARIANTS.map(p => p.name));
+const CANVAS_PRICES = FLORAL_PRODUCTS.map(() => 5000).concat(CANVAS_VARIANTS.map(p => p.price));
+
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
 export default {
@@ -19,7 +26,7 @@ export default {
     if (!countries.length || countries.length > 50 || countries.some(c => !/^[A-Z]{2}$/.test(c)) || !/^[0-9]+$/.test(env.SHIPPING_CENTS || "") || shipping > 100000 || !["true", "false"].includes(env.TAX_ENABLED)) return json({ error: "Checkout is not configured" }, 503);
     let body;
     try { const raw = await request.text(); if (raw.length > 4096) throw new Error("Too large"); body = JSON.parse(raw); } catch { return json({ error: "Invalid request" }, 400); }
-    if (!body || (body.catalog !== undefined && body.catalog !== "floral-v2")) return json({ error: "Invalid cart" }, 400); const catalog = body.catalog === "floral-v2" ? FLORAL_PRODUCTS : PRODUCTS;
+    if (!body || (body.catalog !== undefined && body.catalog !== "floral-v2" && body.catalog !== "canvas-v3")) return json({ error: "Invalid cart" }, 400); const catalog = body.catalog === "canvas-v3" ? CANVAS_PRODUCTS : body.catalog === "floral-v2" ? FLORAL_PRODUCTS : PRODUCTS;
 if (!body || !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50 || !body.items.every(i => Number.isInteger(i) && i >= 0 && i < catalog.length)) return json({ error: "Invalid cart" }, 400);
     const counts = Array(catalog.length).fill(0);
     for (const i of body.items) counts[i]++;
@@ -40,7 +47,7 @@ if (!body || !Array.isArray(body.items) || body.items.length < 1 || body.items.l
       const p = "line_items[" + line++ + "]";
       form.set(p + "[quantity]", String(quantity));
       form.set(p + "[price_data][currency]", "usd");
-      form.set(p + "[price_data][unit_amount]", "5000");
+      form.set(p + "[price_data][unit_amount]", String(body.catalog === "canvas-v3" ? CANVAS_PRICES[i] : 5000));
       form.set(p + "[price_data][product_data][name]", catalog[i]);
       form.set(p + "[price_data][product_data][tax_code]", "txcd_99999999");
       form.set(p + "[price_data][tax_behavior]", "exclusive");
