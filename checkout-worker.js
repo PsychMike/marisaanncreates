@@ -2,6 +2,7 @@ const ORIGIN = "https://psychmike.github.io";
 const SITE = ORIGIN + "/marisaanncreates/";
 const PRODUCTS = ["Pink Blooms in a Green Vase Print", "Blue Vase on a Patterned Table Print", "Red Blooms in a Purple Vase Print", "Red and Pink Blooms in a Blue Vase Print", "White Flowers in a Yellow Vase Print", "Bright Blooms in a Striped Vase Print"];
 const FLORAL_PRODUCTS = ["Pink Blooms in a Green Vase Print", "Blooms in a Checkered Vase Print", "Red Blooms in a Purple Vase Print", "Red and Pink Blooms in a Blue Vase Print", "White Flowers in a Yellow Vase Print", "Bright Blooms in a Striped Vase Print"].flatMap(name => [name + " — 16 × 16 in", name + " — 16 × 20 in"]);
+FLORAL_PRODUCTS.push("Lake Sunset Print — 24 × 12 in", "Terracotta Cityscape Print — 20 × 15 in", "Pueblo Village Print — 20 × 16 in", "Jeweled Veil Print — 20 × 15 in");
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
 export default {
